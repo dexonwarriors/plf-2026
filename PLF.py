@@ -38,6 +38,23 @@ TEAM_LOGOS = {
 
 TEAM_ORDER = list(TEAM_LOGOS.keys())
 
+# Zusaetzliche manuelle Bonuspunkte fuer die MVP-Tabelle (werden auf "Bonus" und "Pkt. Gesamt" aufgerechnet)
+# Beispiel: "Finn Bears": 5, "Berlin Mustangs": -2.5
+MANUAL_MVP_BONUS = {
+    "Berlin Mustangs": 45,
+    "Bytow Butcher Coach": 0,
+    "T Sharks": 25,
+    "MC Dolphins": 15,
+    "Gigantic Gorillas": 15,
+    "Dexon Warriors": 15,
+    "Moonwing Ravens": 25,
+    "Finn Bears": 0,
+    "Leonid's Desperados": 25,
+    "Niklas Thunderhawks": 0,
+    "Geronimo Crushers": 0,
+    "Der totale Kreague": 0,
+}
+
 OFFENSE_SLOTS = {'QB', 'RB', 'WR', 'TE', 'FLEX', 'RB/WR/TE'}
 DEFENSE_SLOTS = {'DT', 'DE', 'LB', 'CB', 'S', 'DP'}
 
@@ -97,6 +114,14 @@ def match_team_name(name):
         if target.lower() in name.lower() or name.lower() in target.lower():
             return target
     return name
+
+def get_manual_mvp_bonus(team_name):
+    if team_name in MANUAL_MVP_BONUS:
+        val = MANUAL_MVP_BONUS[team_name] or 0
+    else:
+        matched = match_team_name(team_name)
+        val = MANUAL_MVP_BONUS.get(matched, 0) or 0
+    return round(float(val), 2)
 
 def calculate_trend(df, rank_col, old_cache):
     trends = []
@@ -562,7 +587,7 @@ def fetch_complete_league_data(league):
         off_pts = round(season_offense.get(name, 0.0), 2)
         def_pts = round(season_defense.get(name, 0.0), 2)
         coach_diff_pts = round(season_coach_diff.get(name, 0.0), 2)
-        bonus_pts = season_bonus.get(name, 0)
+        bonus_pts = round(season_bonus.get(name, 0) + get_manual_mvp_bonus(name), 2)
         totw_pts = season_totw.get(name, 0)
 
         parsed_teams.append({
@@ -616,7 +641,7 @@ def main():
     df_mvp["Coach"] = [int(num_teams - i) for i in range(num_teams)]
     
     score_columns = ["Liga", "Off", "Def", "Coach", "Bonus", "Team d. Woche"]
-    df_mvp["Pkt. Gesamt"] = df_mvp[score_columns].sum(axis=1)
+    df_mvp["Pkt. Gesamt"] = df_mvp[score_columns].sum(axis=1).round(2)
     
     df_mvp = df_mvp.sort_values(by="Pkt. Gesamt", ascending=False).reset_index(drop=True)
     df_mvp["Platz"] = list(range(1, len(df_mvp) + 1))
