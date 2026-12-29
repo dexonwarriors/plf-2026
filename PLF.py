@@ -41,12 +41,12 @@ TEAM_ORDER = list(TEAM_LOGOS.keys())
 # Zusaetzliche manuelle Bonuspunkte fuer die MVP-Tabelle (werden auf "Bonus" und "Pkt. Gesamt" aufgerechnet)
 # Beispiel: "Finn Bears": 5, "Berlin Mustangs": -2.5
 MANUAL_MVP_BONUS = {
-    "Berlin Mustangs": 45,
+    "Berlin Mustangs": 80,
     "Bytow Butcher Coach": 0,
     "T Sharks": 25,
     "MC Dolphins": 15,
     "Gigantic Gorillas": 15,
-    "Dexon Warriors": 15,
+    "Dexon Warriors": 50,
     "Moonwing Ravens": 25,
     "Finn Bears": 0,
     "Leonid's Desperados": 25,
